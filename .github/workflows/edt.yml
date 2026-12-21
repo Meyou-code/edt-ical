@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
   pages: write
   id-token: write
 
@@ -30,6 +31,10 @@ jobs:
         env:
           ICS_NAME: ${{ secrets.ICS_NAME }}
         run: python scrape.py "public/${ICS_NAME:-edt}.ics"
+      - name: Garder le cron actif (GitHub le coupe après 60 j sans activité)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT repos/${{ github.repository }}/actions/workflows/edt.yml/enable || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
